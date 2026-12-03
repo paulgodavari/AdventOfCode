@@ -27,6 +27,12 @@ struct Number: Hashable {
 }
 
 
+struct SearchRange {
+    var start: Position
+    var stop: Position
+}
+
+
 struct Grid {
     var data: [[Character]]
 
@@ -47,17 +53,21 @@ struct Grid {
         set { data[row] = newValue }
     }
     
+    func searchRangeFor(_ number: Number) -> SearchRange {
+        SearchRange(start: Position(row: max(0, number.position.row - 1),
+                                    col: max(0, number.position.col - 1)),
+                    stop: Position(row: min(maxRow, number.position.row + 1),
+                                   col: min(maxCol, number.position.col + number.length)))
+    }
+    
     // The number value is 0 if a number is not adjacent to a symbol,
     // or the real value of the number if it is adjacent to a symbol.
     func numberValue(for number: Number) -> Int64 {
-        let startRow = max(0, number.position.row - 1)
-        let startCol = max(0, number.position.col - 1)
-        let stopRow = min(maxRow, number.position.row + 1)
-        let stopCol = min(maxCol, number.position.col + number.length)
-        
-        for rowIndex in startRow...stopRow {
-            for colIndex in startCol...stopCol {
-                let c = self[rowIndex][colIndex]
+        let range = searchRangeFor(number)
+
+        for row in range.start.row...range.stop.row {
+            for col in range.start.col...range.stop.col {
+                let c = self[row][col]
                 if !c.isNumber && c != "." {
                     return number.toInt64(from: self)
                 }
@@ -104,13 +114,9 @@ struct Grid {
     func gearsAdjacentTo(_ number: Number) -> [Position] {
         var results = [Position]()
         
-        let startRow = max(0, number.position.row - 1)
-        let startCol = max(0, number.position.col - 1)
-        let stopRow = min(maxRow, number.position.row + 1)
-        let stopCol = min(maxCol, number.position.col + number.length)
-
-        for row in startRow...stopRow {
-            for col in startCol...stopCol {
+        let range = searchRangeFor(number)
+        for row in range.start.row...range.stop.row {
+            for col in range.start.col...range.stop.col {
                 if data[row][col] == "*" {
                     results.append(Position(row: row, col: col))
                 }
