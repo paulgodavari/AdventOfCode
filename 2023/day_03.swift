@@ -53,7 +53,7 @@ struct Grid {
         set { data[row] = newValue }
     }
     
-    func searchRangeFor(_ number: Number) -> SearchRange {
+    func searchRange(for number: Number) -> SearchRange {
         SearchRange(start: Position(row: max(0, number.position.row - 1),
                                     col: max(0, number.position.col - 1)),
                     stop: Position(row: min(maxRow, number.position.row + 1),
@@ -63,7 +63,7 @@ struct Grid {
     // The number value is 0 if a number is not adjacent to a symbol,
     // or the real value of the number if it is adjacent to a symbol.
     func numberValue(for number: Number) -> Int64 {
-        let range = searchRangeFor(number)
+        let range = searchRange(for: number)
 
         for row in range.start.row...range.stop.row {
             for col in range.start.col...range.stop.col {
@@ -111,10 +111,10 @@ struct Grid {
         return results
     }
     
-    func gearsAdjacentTo(_ number: Number) -> [Position] {
+    func gears(adjacentTo number: Number) -> [Position] {
         var results = [Position]()
         
-        let range = searchRangeFor(number)
+        let range = searchRange(for: number)
         for row in range.start.row...range.stop.row {
             for col in range.start.col...range.stop.col {
                 if data[row][col] == "*" {
@@ -145,16 +145,14 @@ func day03Part2_2023(input: String, useExample: Bool) -> SwiftSolveResult {
 
     var gearsWithNumbers = [Position: [Number]]()
     for number in grid.numbers() {
-        for gear in grid.gearsAdjacentTo(number) {
+        for gear in grid.gears(adjacentTo: number) {
             gearsWithNumbers[gear, default: []].append(number)
         }
     }
     
     var sum: Int64 = 0
-    for (_, numbers) in gearsWithNumbers {
-        if numbers.count == 2 {
-            sum += numbers[0].toInt64(from: grid) * numbers[1].toInt64(from: grid)
-        }
+    for numbers in gearsWithNumbers.values where numbers.count == 2 {
+        sum += numbers[0].toInt64(from: grid) * numbers[1].toInt64(from: grid)
     }
 
     return .answer(sum)
