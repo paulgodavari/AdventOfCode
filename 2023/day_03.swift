@@ -6,13 +6,13 @@
 // Copyright (c) 2026 Paul Godavari. All rights reserved.
 
 
-struct Position {
+struct Position: Hashable {
     var row: Int = 0
     var col: Int = 0
 }
 
 
-struct Number {
+struct Number: Hashable {
     var position = Position()
     var length: Int = 0
     
@@ -66,43 +66,67 @@ struct Grid {
         
         return 0
     }
+    
+    // Return a list of all the Numbers found in the Grid.
+    func numbers() -> [Number] {
+        var results = [Number]()
+        
+        for rowIndex in 0...maxRow {
+            var parsingNumber = false
+            var number = Number()
+            for colIndex in 0...maxCol {
+                let c = data[rowIndex][colIndex]
+                if c.isNumber {
+                    number.length += 1
+                    if parsingNumber {
+                        continue
+                    } else {
+                        parsingNumber = true
+                        number.position = Position(row: rowIndex, col: colIndex)
+                    }
+                } else {
+                    if parsingNumber {
+                        parsingNumber = false
+                        results.append(number)
+                        number.length = 0
+                    }
+                }
+            }
+            if parsingNumber {
+                results.append(number)
+                number.length = 0
+            }
+        }
+        
+        return results
+    }
+    
+    func gearsAdjacentTo(_ number: Number) -> [Position] {
+        var results = [Position]()
+        
+        let startRow = max(0, number.position.row - 1)
+        let startCol = max(0, number.position.col - 1)
+        let stopRow = min(maxRow, number.position.row + 1)
+        let stopCol = min(maxCol, number.position.col + number.length)
+
+        for row in startRow...stopRow {
+            for col in startCol...stopCol {
+                if data[row][col] == "*" {
+                    results.append(Position(row: row, col: col))
+                }
+            }
+        }
+        
+        return results
+    }
 }
 
 
 func day03Part1_2023(input: String, useExample: Bool) -> SwiftSolveResult {
     let grid = Grid(input)
-    
-    var numbers = [Number]()
-    
-    for rowIndex in 0...grid.maxRow {
-        var parsingNumber = false
-        var number = Number()
-        for colIndex in 0...grid.maxCol {
-            let c = grid[rowIndex][colIndex]
-            if c.isNumber {
-                number.length += 1
-                if parsingNumber {
-                    continue
-                } else {
-                    parsingNumber = true
-                    number.position = Position(row: rowIndex, col: colIndex)
-                }
-            } else {
-                if parsingNumber {
-                    parsingNumber = false
-                    numbers.append(number)
-                    number.length = 0
-                }
-            }
-        }
-        if parsingNumber {
-            numbers.append(number)
-            number.length = 0
-        }
-    }
-    
     var sum: Int64 = 0
-    for number in numbers {
+    
+    for number in grid.numbers() {
         sum += grid.numberValue(for: number)
     }
     
@@ -111,5 +135,21 @@ func day03Part1_2023(input: String, useExample: Bool) -> SwiftSolveResult {
 
 
 func day03Part2_2023(input: String, useExample: Bool) -> SwiftSolveResult {
-    return .unfinished
+    let grid = Grid(input)
+
+    var gearsWithNumbers = [Position: [Number]]()
+    for number in grid.numbers() {
+        for gear in grid.gearsAdjacentTo(number) {
+            gearsWithNumbers[gear, default: []].append(number)
+        }
+    }
+    
+    var sum: Int64 = 0
+    for (_, numbers) in gearsWithNumbers {
+        if numbers.count == 2 {
+            sum += numbers[0].toInt64(from: grid) * numbers[1].toInt64(from: grid)
+        }
+    }
+
+    return .answer(sum)
 }
