@@ -30,7 +30,9 @@ private let swiftParts: [SwiftPartRegistration] = [
     SwiftPartRegistration(part: SwiftPart(year: 2023, day: 2, part: 1), solve: day02Part1_2023),
     SwiftPartRegistration(part: SwiftPart(year: 2023, day: 2, part: 2), solve: day02Part2_2023),
     SwiftPartRegistration(part: SwiftPart(year: 2023, day: 3, part: 1), solve: day03Part1_2023),
-    SwiftPartRegistration(part: SwiftPart(year: 2023, day: 3, part: 2), solve: day03Part2_2023)
+    SwiftPartRegistration(part: SwiftPart(year: 2023, day: 3, part: 2), solve: day03Part2_2023),
+    SwiftPartRegistration(part: SwiftPart(year: 2023, day: 4, part: 1), solve: day04Part1_2023),
+    SwiftPartRegistration(part: SwiftPart(year: 2023, day: 4, part: 2), solve: day04Part2_2023)
 ]
 
 
